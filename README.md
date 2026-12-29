@@ -31,11 +31,12 @@ git pull
 npm install
 npx webpack --config ./webpack.config.npm.js
 npm login
-npm publish
+npm run publish:package
 ```
 
-For a scoped non-paid accounts (such as for personal testing), publish would require: `npm publish --access public`.
-For a dry-run publish: `npm publish --dry-run`. Careful: the typo `--dryrun` results in a real publish.
+The publish script explicitly uses the `latest` npm dist-tag, including for prereleases.
+For a scoped non-paid accounts (such as for personal testing), publish would require: `npm run publish:package -- --access public`.
+For a dry-run publish: `npm run publish:package -- --dry-run`. Careful: the typo `--dryrun` results in a real publish.
 
 ## Publishing (Local/Private)
 As needed, run `git pull` and `npm install`. Then...

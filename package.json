@@ -6,14 +6,15 @@
 	"license": "MIT",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/Microsoft/sarif-web-component"
+		"url": "git+https://github.com/Microsoft/sarif-web-component.git"
 	},
 	"scripts": {
 		"start": "webpack serve --mode development",
 		"test": "jest",
 		"test:watch": "jest --watchAll",
 		"npm": "webpack --config ./webpack.config.npm.js",
-		"docs": "webpack --config ./webpack.config.docs.js"
+		"docs": "webpack --config ./webpack.config.docs.js",
+		"publish:package": "npm publish --tag latest"
 	},
 	"devDependencies": {
 		"@babel/preset-env": "^7.4.5",
