@@ -22,6 +22,7 @@ In the HTML page hosting this component, `<meta http-equiv="content-type" conten
 
 ## Publishing
 Update the package version. Run workflow `Publish`. Make sure Repository secret `NODE_AUTH_TOKEN` exists.
+After publishing to npm succeeds, the workflow tags the published commit as `v<version>` and creates a GitHub release with generated release notes.
 
 ## Publishing (Manual)
 Use Node.js 24 for local development and publishing, matching the Publish workflow. In your local clone of this repo, do the following. Double-check `package.json` `name` in case it was modified for development purposes.
