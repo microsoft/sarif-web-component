@@ -49,6 +49,7 @@
 		"mobx-react": "^5.4.4",
 		"mobx-utils": "^5.5.5",
 		"react-markdown": "^8.0.7",
+		"remark-gfm": "^3.0.1",
 		"sass": "^1.80.6",
 		"uri-join": "^1.0.1",
 		"vss-web-extension-sdk": "^5.141.0"
