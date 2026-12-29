@@ -55,6 +55,10 @@
 		"uri-join": "^1.0.1",
 		"vss-web-extension-sdk": "^5.141.0"
 	},
+	"overrides": {
+		"glob": "14.0.6",
+		"minimatch": "11.0.10"
+	},
 	"peerDependencies": {
 		"react": "^16.8.6",
 		"react-dom": "^16.8.6"
