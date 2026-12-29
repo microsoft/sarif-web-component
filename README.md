@@ -24,7 +24,7 @@ In the HTML page hosting this component, `<meta http-equiv="content-type" conten
 Update the package version. Run workflow `Publish`. Make sure Repository secret `NODE_AUTH_TOKEN` exists.
 
 ## Publishing (Manual)
-In your local clone of this repo, do the following. Double-check `package.json` `name` in case it was modified for development purposes.
+Use Node.js 24 for local development and publishing, matching the Publish workflow. In your local clone of this repo, do the following. Double-check `package.json` `name` in case it was modified for development purposes.
 ```
 git pull
 npm install
