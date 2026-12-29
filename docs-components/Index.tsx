@@ -1,4 +1,4 @@
-import "./index.scss"
+import "./Index.scss"
 import autobind from 'autobind-decorator'
 import {observable} from "mobx"
 import {observer} from "mobx-react"
