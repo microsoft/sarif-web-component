@@ -12,6 +12,7 @@ jobs:
         node-version: '24'
         registry-url: 'https://registry.npmjs.org'
     - run: npm install
+    - run: npm test
     - run: npx webpack --config ./webpack.config.npm.js
     - run: npm publish
       env:
