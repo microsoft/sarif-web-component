@@ -1,7 +1,16 @@
+const { ProvidePlugin } = require('webpack')
+
 module.exports = {
 	resolve: {
-		extensions: ['.js', '.ts', '.tsx'] // .js is necessary for transitive imports
+		extensions: ['.js', '.ts', '.tsx'], // .js is necessary for transitive imports
+		fallback: {
+			path: require.resolve('path-browserify'),
+			util: require.resolve('util/'),
+		},
 	},
+	plugins: [
+		new ProvidePlugin({ process: require.resolve('process/browser') }),
+	],
 	module: {
 		rules: [
 			{
@@ -13,8 +22,7 @@ module.exports = {
 				test: /\.s?css$/,
 				use: ['style-loader', 'css-loader', 'sass-loader']
 			},
-			{ test: /\.png$/, use: 'url-loader' },
-			{ test: /\.woff$/, use: 'url-loader' },
+			{ test: /\.(png|woff)$/, type: 'asset/inline' },
 		]
 	},
 	performance: {

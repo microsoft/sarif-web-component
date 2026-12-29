@@ -9,10 +9,15 @@ module.exports = {
 		path: path.join(__dirname, 'dist'),
 		filename: 'index.js',
 	},
-	devServer : {
-		publicPath: '/dist',
-		//https: true,
-		//host: '0.0.0.0', // Necessary to server outside localhost
-		stats: 'none',
+	devServer: {
+		host: 'localhost',
+		hot: false,
+		static: {
+			directory: __dirname,
+		},
+		devMiddleware: {
+			publicPath: '/dist',
+			stats: 'none',
+		},
 	},
 }
