@@ -1,3 +1,4 @@
+import { render, unmountComponentAtNode } from 'react-dom'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { renderPathCell } from './RunCard.renderPathCell'
 import { demoResults } from './PathCellDemo'
@@ -31,4 +32,21 @@ test('keeps the embedded preview when the file destination is rejected', () => {
 	const markup = renderToStaticMarkup(renderPathCell(result))
 	expect(markup).toContain('role="button"')
 	expect(markup).not.toContain('href=')
+})
+
+test('opens the embedded preview for a region without an end column', () => {
+	const location = { uri: 'src/sample.ts', index: 0, properties: { href: 'ftp://example.test/sample.ts' } }
+	const [result] = demoResults()
+	result.run = { tool: { driver: { name: 'Tool' } }, artifacts: [{ contents: { text: 'line one\nline two' } }] } as Run
+	result.locations = [{ physicalLocation: { artifactLocation: location, region: { startLine: 2, startColumn: 6 } } }]
+	const preview = document.implementation.createHTMLDocument()
+	const open = jest.spyOn(window, 'open').mockReturnValue({ document: preview } as Window)
+	const container = document.body.appendChild(document.createElement('div'))
+	render(renderPathCell(result), container)
+
+	container.querySelector<HTMLElement>('[role="button"]').click()
+	expect(preview.body.innerHTML).toBe('<pre>line one\nline <mark></mark>two</pre>')
+	unmountComponentAtNode(container)
+	container.remove()
+	open.mockRestore()
 })

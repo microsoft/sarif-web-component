@@ -21,7 +21,7 @@ interface SimpleRegion {
 function openInNewTab(fileName: string, text: string, region: SimpleRegion | undefined): void {
 	const line = region?.startLine ?? 1
 	const col = region?.startColumn ?? 1
-	const length = (region?.endColumn ?? 1) - col
+	const length = Math.max((region?.endColumn ?? col) - col, 0)
 	const [_, pre, hi, post] = new RegExp(`((?:.*?\\n){${line - 1}}.{${col - 1}})(.{${length}})((?:.|\\n)*)`, 's').exec(text)
 
 	const escape = unsafe => unsafe
