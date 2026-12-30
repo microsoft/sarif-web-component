@@ -2,6 +2,7 @@
 // Licensed under the MIT License.
 
 import { Tooltip } from 'azure-devops-ui/TooltipEx'
+import { Link } from 'azure-devops-ui/Link'
 import * as React from 'react'
 import { Result } from 'sarif'
 import { getRepoUri } from './getRepoUri'
@@ -9,14 +10,6 @@ import { Hi } from './Hi'
 import './RunCard.renderCell.scss'
 import { TooltipSpan } from './TooltipSpan'
 import { tryLink, tryOr } from './try'
-
-function isValidURL(url: string) {
-	try {
-		return !!new URL(url)
-	} catch (error) {
-		return false
-	}
-}
 
 interface SimpleRegion {
 	startLine?: number
@@ -81,21 +74,18 @@ export function renderPathCell(result: Result) {
 	const runArtContentsText = runArt?.contents?.text
 	const repoUri = getRepoUri(uri, result.run, ploc?.region) ?? uri
 
-	const getHref = () => {
-		if (uri?.endsWith('.dll')) return undefined
-		if (href) return href
-		if (runArtContentsText) return '#'
-		if (!isValidURL(repoUri)) return undefined // uri as artDesc case takes this code path.
-		return repoUri
-	}
-
 	const region = ploc?.region
 	const onClick = event => {
-		if (href) return // TODO: Test precedence.
-		if (!runArtContentsText) return
 		event.preventDefault()
 		event.stopPropagation()
 		openInNewTab(fileName, runArtContentsText, region) // BUG: if uri is "aaa", then fileName will be empty
+	}
+	const renderUri = (className: string) => {
+		if (uri?.endsWith('.dll')) return uriWithEllipsis
+		if (!href && runArtContentsText) {
+			return <Link className={className} excludeTabStop onClick={onClick}>{uriWithEllipsis}</Link>
+		}
+		return tryLink(() => href ?? repoUri, uriWithEllipsis, className, 'repository')
 	}
 
 	const rowClasses = 'bolt-table-two-line-cell-item flex-row scroll-hidden'
@@ -114,11 +104,7 @@ export function renderPathCell(result: Result) {
 				return <div className={rowClasses}>
 					{/* TODO: Enable tooltip if a) inner !== href, or b) inner === href and inner is clipped (aka overflowing) */}
 					<TooltipSpan overflowOnly={true} text={href ?? uri}>
-						{tryLink(
-							getHref,
-							uriWithEllipsis,
-							'fontSize font-size secondary-text swcColorUnset swcWidth100' /* Override .bolt-list-cell */,
-							onClick)}
+						{renderUri('fontSize font-size secondary-text swcColorUnset swcWidth100' /* Override .bolt-list-cell */)}
 					</TooltipSpan>
 				</div>
 			})}
@@ -127,11 +113,7 @@ export function renderPathCell(result: Result) {
 			{/* Since we don't know when the ellipsis text is in effect, thus TooltipSpan.overflowOnly=false/default */}
 			{/* Consider overflowOnly=false for the other branch above. */}
 			<TooltipSpan text={href ?? uri}>
-				{tryLink(
-					getHref,
-					uriWithEllipsis,
-					'swcColorUnset',
-					onClick)}
+				{renderUri('swcColorUnset')}
 			</TooltipSpan>
 		</div>
 	)
