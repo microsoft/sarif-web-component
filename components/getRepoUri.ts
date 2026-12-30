@@ -30,7 +30,7 @@ export function getRepoUri(uri: string | undefined, run: Run, region?: Region | 
 				repo.searchParams.set('lineEndColumn', String(region.endColumn))
 			}
 		}
-		return repo.href
+		return parseLinkUrl(repo.href, 'repository')?.href
 	}
 
 	if (repo.hostname === 'github.com') {
@@ -42,7 +42,7 @@ export function getRepoUri(uri: string | undefined, run: Run, region?: Region | 
 		if (region?.startLine) { // `startLine` is 1-based.
 			repo.hash = `L${region.startLine}`
 		}
-		return repo.href
+		return parseLinkUrl(repo.href, 'repository')?.href
 	}
 
 	return undefined // Unsupported host.

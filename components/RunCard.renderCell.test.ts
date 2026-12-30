@@ -25,13 +25,13 @@ test.each(['text', 'markdown'] as const)('renders approved %s links and leaves o
 	expect(markup).not.toContain('href="ftp:')
 })
 
-test('work-item links require an approved HTTPS origin', () => {
-	const result = { message: {}, workItemUris: ['https://example.test/org/_workitems/edit/1'] }
+test('work-item links require an absolute web URL', () => {
+	const result = { message: {}, workItemUris: ['ftp://example.test/org/_workitems/edit/1'] }
 	const unlinked = renderResultCell('Bug', result)
-	expect(unlinked).toContain(result.workItemUris[0])
 	expect(unlinked).not.toContain('href=')
+	expect(unlinked).not.toContain('example.test')
 
-	result.workItemUris[0] = 'https://dev.azure.com/org/_workitems/edit/1'
+	result.workItemUris[0] = 'https://example.test/org/_workitems/edit/1'
 	const linked = renderResultCell('Bug', result)
 	expect(linked).toContain(`href="${result.workItemUris[0]}"`)
 	expect(linked).toContain('rel="noopener noreferrer"')

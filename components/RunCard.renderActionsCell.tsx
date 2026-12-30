@@ -5,7 +5,7 @@ import './RunCard.renderCell.scss'
 
 import * as React from 'react'
 
-import { ActionProps } from './Viewer.Types';
+import { ActionProps, generatedActions } from './Viewer.Types';
 import { Link } from 'azure-devops-ui/Link';
 import { Result } from 'sarif'
 import { parseLinkUrl } from './linkUrl'
@@ -31,5 +31,5 @@ function renderAction(props: ActionProps) {
 }
 
 export function renderActionsCell(result: Result) {
-    return result.actions?.map((actionProps, index) => <div key={index} className="action">{renderAction(actionProps)}</div>);
+    return generatedActions.get(result)?.map((actionProps, index) => <div key={index} className="action">{renderAction(actionProps)}</div>);
 }

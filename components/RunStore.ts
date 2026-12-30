@@ -3,7 +3,7 @@
 
 import {Artifact, Result, Run} from 'sarif'
 import {IObservableValue, autorun, computed, observable} from 'mobx'
-import {RepositoryDetails, ResultOrRuleOrMore, Rule} from './Viewer.Types'
+import {RepositoryDetails, ResultOrRuleOrMore, Rule, generatedActions} from './Viewer.Types'
 import { getRepositoryDetailsFromRemoteUrl, isRepositoryDetailsComplete } from './getRepositoryDetailsFromRemoteUrl'
 
 import {ITreeItem} from 'azure-devops-ui/Utilities/TreeItemProvider'
@@ -54,8 +54,11 @@ export class RunStore {
 			const rulesListed = new Map<string, Rule>(rules.map(rule => [rule.id, rule] as any)) // Unable to express [[string, RuleEx]].
 			
 			const repositoryUrl = parseLinkUrl(run.versionControlProvenance?.[0]?.repositoryUri, 'repository')
-			const repoDetails: RepositoryDetails = repositoryUrl && isAzureDevOpsHost(repositoryUrl.hostname)
-				? getRepositoryDetailsFromRemoteUrl(`${repositoryUrl.origin}${repositoryUrl.pathname}`)
+			const repositoryPath = repositoryUrl && isAzureDevOpsHost(repositoryUrl.hostname)
+				? tryOr<string>(() => decodeURIComponent(repositoryUrl.pathname))
+				: undefined
+			const repoDetails: RepositoryDetails = repositoryPath
+				? getRepositoryDetailsFromRemoteUrl(`${repositoryUrl.origin}${repositoryPath}`)
 				: undefined
 
 			run.results?.forEach((result, resultIndex) => {
@@ -99,12 +102,12 @@ export class RunStore {
 						className: 'vs-action'
 					}
 
-					result.actions = [
+					generatedActions.set(result, [
 						fixInVsCodeAction,
                     	fixInVsAction
-					]
+					])
 				} else {
-					delete result.actions
+					generatedActions.delete(result)
 				}
 
 				rule.results = rule.results || []

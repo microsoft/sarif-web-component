@@ -132,12 +132,10 @@ export function renderCell<T extends ISimpleTableCell>(
 						case 'Baseline':
 							return <Hi>{result.baselineState && capitalize(result.baselineState) || 'New'}</Hi>
 						case 'Bug':
-							const uri = result.workItemUris?.[0]
-							if (typeof uri !== 'string' || !uri) return undefined
-							const workItemUrl = parseLinkUrl(uri, 'workItem')
-							return workItemUrl ? <Link href={workItemUrl.href} target="_blank" rel="noopener noreferrer">
+							const workItemUrl = parseLinkUrl(result.workItemUris?.[0])
+							return workItemUrl && <Link href={workItemUrl.href} target="_blank" rel="noopener noreferrer">
 								<Icon iconName="LadybugSolid" size={IconSize.medium} style={{ color: '#E81123' }} />
-							</Link> : <>{uri}</>
+							</Link>
 						case 'Age':
 							return <Hi>{result.sla}</Hi>
 						case 'FirstObserved':

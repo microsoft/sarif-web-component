@@ -6,6 +6,7 @@ import { Link } from 'azure-devops-ui/Link'
 import * as React from 'react'
 import { Result } from 'sarif'
 import { getRepoUri } from './getRepoUri'
+import { parseLinkUrl } from './linkUrl'
 import { Hi } from './Hi'
 import './RunCard.renderCell.scss'
 import { TooltipSpan } from './TooltipSpan'
@@ -82,10 +83,11 @@ export function renderPathCell(result: Result) {
 	}
 	const renderUri = (className: string) => {
 		if (uri?.endsWith('.dll')) return uriWithEllipsis
-		if (!href && runArtContentsText) {
+		if (parseLinkUrl(href)) return tryLink(() => href, uriWithEllipsis, className)
+		if (runArtContentsText) {
 			return <Link className={className} excludeTabStop onClick={onClick}>{uriWithEllipsis}</Link>
 		}
-		return tryLink(() => href ?? repoUri, uriWithEllipsis, className, 'repository')
+		return tryLink(() => repoUri, uriWithEllipsis, className)
 	}
 
 	const rowClasses = 'bolt-table-two-line-cell-item flex-row scroll-hidden'

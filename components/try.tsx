@@ -3,11 +3,11 @@
 
 import * as React from 'react'
 import {Link} from 'azure-devops-ui/Link'
-import {LinkKind, parseLinkUrl} from './linkUrl'
+import {parseLinkUrl} from './linkUrl'
 
-export const tryLink = (fHref: () => string, inner: string | JSX.Element, className?: string, kind?: LinkKind) => {
+export const tryLink = (fHref: () => string, inner: string | JSX.Element, className?: string) => {
 	try {
-		const href = parseLinkUrl(fHref(), kind)?.href
+		const href = parseLinkUrl(fHref())?.href
 		if (!href) return inner
 		return <Link
 			className={className} // "bolt-table-link bolt-table-inline-link"

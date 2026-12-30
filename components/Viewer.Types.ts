@@ -10,7 +10,6 @@ declare module 'sarif' {
 		_rule: Rule // rule already used for ReportingDescriptorReference.
 		firstDetection?: Date
 		sla?: string,
-		actions: ActionProps[],
 	}
 }
 
@@ -31,6 +30,9 @@ export interface ActionProps {
 	imageName?: string
 	className?: string
 }
+
+// Viewer-generated actions, kept apart from report data so SARIF input cannot supply them.
+export const generatedActions = new WeakMap<Result, ActionProps[]>()
 
 export interface RepositoryDetails {
     organizationName?: string
