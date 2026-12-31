@@ -3,13 +3,13 @@
 
 import {Artifact, Result, Run} from 'sarif'
 import {IObservableValue, autorun, computed, observable} from 'mobx'
-import {RepositoryDetails, ResultOrRuleOrMore, Rule} from './Viewer.Types'
+import {RepositoryDetails, ResultOrRuleOrMore, Rule, generatedActions} from './Viewer.Types'
 import { getRepositoryDetailsFromRemoteUrl, isRepositoryDetailsComplete } from './getRepositoryDetailsFromRemoteUrl'
 
 import {ITreeItem} from 'azure-devops-ui/Utilities/TreeItemProvider'
 import {MobxFilter} from './FilterBar'
 import {SortOrder} from 'azure-devops-ui/Table'
-import { getRepoUri } from './getRepoUri'
+import { actionOrigin, isAzureDevOpsHost, parseLinkUrl } from './linkUrl'
 import {tryOr} from './try'
 
 declare module 'sarif' {
@@ -53,17 +53,15 @@ export class RunStore {
 			const rules = driver.rules || []
 			const rulesListed = new Map<string, Rule>(rules.map(rule => [rule.id, rule] as any)) // Unable to express [[string, RuleEx]].
 			
-			let url: string
-			let repoDetails: RepositoryDetails;
-			try	{
-				url = getRepoUri('-', run)
-				repoDetails = getRepositoryDetailsFromRemoteUrl(url)
-			}
-			catch (TypeError) { }
+			const repositoryUrl = parseLinkUrl(run.versionControlProvenance?.[0]?.repositoryUri, 'repository')
+			const repositoryPath = repositoryUrl && isAzureDevOpsHost(repositoryUrl.hostname)
+				? tryOr<string>(() => decodeURIComponent(repositoryUrl.pathname))
+				: undefined
+			const repoDetails: RepositoryDetails = repositoryPath
+				? getRepositoryDetailsFromRemoteUrl(`${repositoryUrl.origin}${repositoryPath}`)
+				: undefined
 
-			let resultIndex = 0;
-
-			run.results?.forEach(result => {
+			run.results?.forEach((result, resultIndex) => {
 				// Collate by Rule
 				const {ruleIndex} = result
 				const ruleId = result.ruleId ?? '(No Rule)' // Ignores 3.5.4 Hierarchical strings.
@@ -79,24 +77,37 @@ export class RunStore {
 
 				// Try to build a 'Fix in VS Code' action
 				if (isRepositoryDetailsComplete(repoDetails) && buildId && artifactName && filePath) {
+					const query = new URLSearchParams({
+						buildId: String(buildId),
+						artifactName: String(artifactName),
+						filePath: String(filePath),
+						organization: repoDetails.organizationName,
+						project: repoDetails.projectName,
+						repoName: repoDetails.repositoryName,
+						runIndex: String(run._index),
+						resultIndex: String(resultIndex),
+						source: '1esscans'
+					})
 					const fixInVsCodeAction = {
 						text: 'Fix in VS Code',
-						linkUrl: `https://waveanalysis.microsoft.com/vscode/import?buildId=${buildId}&artifactName=${artifactName}&filePath=${filePath}&organization=${repoDetails.organizationName}&project=${repoDetails.projectName}&repoName=${repoDetails.repositoryName}&runIndex=${run._index}&resultIndex=${resultIndex++}&source=1esscans`,
+						linkUrl: `${actionOrigin}/vscode/import?${query}`,
 						imageName: 'vscode',
 						className: 'vscode-action'
 					}
 
                     const fixInVsAction = {
 						text: 'Fix in Visual Studio',
-						linkUrl: `https://waveanalysis.microsoft.com/vs/import?buildId=${buildId}&artifactName=${artifactName}&filePath=${filePath}&organization=${repoDetails.organizationName}&project=${repoDetails.projectName}&repoName=${repoDetails.repositoryName}&runIndex=${run._index}&resultIndex=${resultIndex++}&source=1esscans`,
+						linkUrl: `${actionOrigin}/vs/import?${query}`,
 						imageName: 'vs',
 						className: 'vs-action'
 					}
 
-					result.actions = [
+					generatedActions.set(result, [
 						fixInVsCodeAction,
                     	fixInVsAction
-					]
+					])
+				} else {
+					generatedActions.delete(result)
 				}
 
 				rule.results = rule.results || []

@@ -3,17 +3,18 @@
 
 import * as React from 'react'
 import {Link} from 'azure-devops-ui/Link'
+import {parseLinkUrl} from './linkUrl'
 
-export const tryLink = (fHref: () => string, inner: string | JSX.Element, className?: string, onClick?: (event: React.MouseEvent<HTMLAnchorElement>) => void) => {
+export const tryLink = (fHref: () => string, inner: string | JSX.Element, className?: string) => {
 	try {
-		const href = fHref()
-		if (!href) throw null
+		const href = parseLinkUrl(fHref())?.href
+		if (!href) return inner
 		return <Link
 			className={className} // "bolt-table-link bolt-table-inline-link"
 			excludeTabStop
-			href={fHref()}
+			href={href}
 			target="_blank"
-			onClick={onClick}>
+			rel="noopener noreferrer">
 			{inner}
 		</Link>
 	}

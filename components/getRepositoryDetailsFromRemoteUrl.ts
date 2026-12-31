@@ -24,7 +24,7 @@ export function isRepositoryDetailsComplete(repositoryDetails?: RepositoryDetail
 }
 
 export function getRepositoryDetailsFromRemoteUrl(remoteUrl: string): RepositoryDetails {
-    if (remoteUrl.indexOf(AzureReposUrl) >= 0) {
+    if (remoteUrl.startsWith(`https://${AzureReposUrl}`)) {
         const part = remoteUrl.substring(remoteUrl.indexOf(AzureReposUrl) + AzureReposUrl.length);
         const parts = part.split('/');
         if (parts.length !== 4) {

@@ -25,6 +25,7 @@ import {Icon, IconSize} from 'azure-devops-ui/Icon'
 import { renderPathCell } from './RunCard.renderPathCell'
 import { renderActionsCell } from './RunCard.renderActionsCell'
 import { getRepoUri } from './getRepoUri'
+import { parseLinkUrl } from './linkUrl'
 
 const colspan = 99 // No easy way to parameterize this, however extra does not hurt, so using an arbitrarily large value.
 
@@ -113,7 +114,10 @@ export function renderCell<T extends ISimpleTableCell>(
 							return <>
 								{formattedMarkdown
 									? <div className="swcMarkDown">
-										<ReactMarkdown remarkPlugins={[remarkGfm]} components={{ a: ({href, children}) => <a href={href} target="_blank">{children}</a> }}>
+										<ReactMarkdown remarkPlugins={[remarkGfm]} components={{ a: ({href, children}) => {
+											const url = parseLinkUrl(href)
+											return url ? <a href={url.href} target="_blank" rel="noopener noreferrer">{children}</a> : <>{children}</>
+										} }}>
 											{formattedMarkdown}
 										</ReactMarkdown>
 									</div> // Div to cancel out containers display flex row.
@@ -128,9 +132,10 @@ export function renderCell<T extends ISimpleTableCell>(
 						case 'Baseline':
 							return <Hi>{result.baselineState && capitalize(result.baselineState) || 'New'}</Hi>
 						case 'Bug':
-							return tryOr(() => <Link href={result.workItemUris[0]} target="_blank">
+							const workItemUrl = parseLinkUrl(result.workItemUris?.[0])
+							return workItemUrl && <Link href={workItemUrl.href} target="_blank" rel="noopener noreferrer">
 								<Icon iconName="LadybugSolid" size={IconSize.medium} style={{ color: '#E81123' }} />
-							</Link>)
+							</Link>
 						case 'Age':
 							return <Hi>{result.sla}</Hi>
 						case 'FirstObserved':
@@ -168,7 +173,7 @@ function renderMessageWithEmbeddedLinks(result: Result, message: string) {
 				const [_, text, id] = item.match(rxLink)
 
 				const href = (() => {
-					if (isNaN(id as any)) return id // `id` is a URI string
+					if (isNaN(+id)) return parseLinkUrl(id)?.href // `id` is a URI string
 
 					// Else `id` is a number
 					// TODO: search other location collections
@@ -178,7 +183,7 @@ function renderMessageWithEmbeddedLinks(result: Result, message: string) {
 				})()
 
 				return href
-					? <a key={i} href={href} target="_blank">{text}</a>
+					? <a key={i} href={href} target="_blank" rel="noopener noreferrer">{text}</a>
 					: text
 			})
 		: message

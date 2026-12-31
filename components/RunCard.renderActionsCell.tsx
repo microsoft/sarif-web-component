@@ -5,9 +5,10 @@ import './RunCard.renderCell.scss'
 
 import * as React from 'react'
 
-import { ActionProps } from './Viewer.Types';
+import { ActionProps, generatedActions } from './Viewer.Types';
 import { Link } from 'azure-devops-ui/Link';
 import { Result } from 'sarif'
+import { parseLinkUrl } from './linkUrl'
 
 const emptyPng = require('./assets/empty.png')
 const vsCodePng = require('./assets/vscode-icon.png')
@@ -21,12 +22,14 @@ const images = {
 
 function renderAction(props: ActionProps) {
     const { text, linkUrl, imageName, className } = props
-    return <Link href={linkUrl} target="_blank" className={className}>
+    const url = parseLinkUrl(linkUrl, 'action')
+    if (!url) return text
+    return <Link href={url.href} target="_blank" rel="noopener noreferrer" className={className}>
             <img src={images[imageName ?? 'empty']} alt={text} />
             {text}
         </Link>
 }
 
 export function renderActionsCell(result: Result) {
-    return result.actions?.map(actionProps => <div className="action">{renderAction(actionProps)}</div>);
+    return generatedActions.get(result)?.map((actionProps, index) => <div key={index} className="action">{renderAction(actionProps)}</div>);
 }
