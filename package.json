@@ -57,8 +57,8 @@
 		"vss-web-extension-sdk": "^5.141.0"
 	},
 	"overrides": {
-		"glob": "14.0.6",
-		"minimatch": "11.0.10"
+		"glob": "^14.0.9",
+		"minimatch": "^11.0.25"
 	},
 	"peerDependencies": {
 		"react": "^16.8.6",
